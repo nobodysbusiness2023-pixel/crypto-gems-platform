@@ -22,45 +22,25 @@ export async function GET(request: Request) {
             return await res.json()
           },
 
-          // All pairs for pump/dump detection
+          // All pairs for pump/dump detection (using ticker data)
           pumpDump: async () => {
             const tickerRes = await fetch('https://api.binance.com/api/v3/ticker/24hr')
             if (!tickerRes.ok) throw new Error('Binance ticker API failed')
             const tickers = await tickerRes.json()
 
-            // Get top 200 coins by volume (balanced between coverage and performance)
-            const allCoins = tickers
+            // Get top 200 coins by volume
+            const topCoins = tickers
               .sort((a: any, b: any) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
               .slice(0, 200)
+              .map((ticker: any) => ({
+                symbol: ticker.symbol,
+                priceChange5m: parseFloat(ticker.priceChangePercent), // Use 24h as proxy since klines blocked
+                volume24h: parseFloat(ticker.quoteVolume),
+                priceChange24h: parseFloat(ticker.priceChangePercent),
+              }))
+              .filter((coin: any) => coin.volume24h > 1000000) // Only high-volume coins
 
-            // Get 5-min klines for each to detect rapid moves
-            const klinesPromises = allCoins.map(async (ticker: any) => {
-              try {
-                const res = await fetch(
-                  `https://api.binance.com/api/v3/klines?symbol=${ticker.symbol}&interval=5m&limit=2`
-                )
-                if (!res.ok) return null
-
-                const klines = await res.json()
-                if (klines.length < 2) return null
-
-                const prevClose = parseFloat(klines[0][4])
-                const currentClose = parseFloat(klines[1][4])
-                const change = ((currentClose - prevClose) / prevClose) * 100
-
-                return {
-                  symbol: ticker.symbol,
-                  priceChange5m: change,
-                  volume24h: parseFloat(ticker.quoteVolume),
-                  priceChange24h: parseFloat(ticker.priceChangePercent),
-                }
-              } catch {
-                return null
-              }
-            })
-
-            const results = await Promise.all(klinesPromises)
-            return results.filter(Boolean)
+            return topCoins
           },
         })
 
