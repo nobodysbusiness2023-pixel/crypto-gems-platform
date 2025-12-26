@@ -4,8 +4,8 @@
 
 **Status:** ALL CRITICAL HOMEPAGE ISSUES FIXED + API MIGRATION 100% COMPLETE
 
-**Session Duration:** ~2 hours
-**Components Fixed:** 7 components
+**Session Duration:** ~3 hours (continued session)
+**Components Fixed:** 8 components + 1 hook
 **API Endpoints Migrated:** All frontend now using `/api/market/*`
 **Performance Improvement:** Expected 50-80% faster page loads
 
@@ -81,6 +81,49 @@
 
 **Files Modified:**
 - `apps/web/src/app/market/[id]/page.tsx`
+
+---
+
+### **5. HOT OR NOT - FIXED ✅** (CONTINUED SESSION)
+
+**Problem:** User rejected "all coins" implementation - wanted single coin search
+
+**Root Cause:**
+- Component was redesigned to show all Coinbase pairs
+- User wanted original search box functionality: "Just whatever coin I put in search box"
+
+**Solution:**
+- Reverted to single-coin search functionality
+- Added search input box for coin symbol entry
+- Added "Analyze" button to trigger analysis
+- Component now only fetches and analyzes the specific coin entered
+- Shows detailed heat score breakdown for searched coin
+- Auto-uppercase input for better UX
+- Supports Enter key to analyze
+
+**Files Modified:**
+- `apps/web/src/components/HotCoinIndicator.tsx`
+
+---
+
+### **6. MARKET HEATMAP - FIXED ✅** (CONTINUED SESSION)
+
+**Problem:** useAllowedCoins hook using old Coinbase API directly
+
+**Root Cause:**
+- Hook was calling `/api/coinbase/products/stats` directly
+- Not using aggregated backend endpoint
+- MarketHeatmap component depends on this hook
+
+**Solution:**
+- Migrated to `/api/market/price?source=coinbase`
+- Updated symbol extraction logic for new data structure
+- Extract base currency from product_id and product.base_currency_id
+- Remove duplicates with Set for unique symbols
+- Ensures MarketHeatmap uses cached backend data
+
+**Files Modified:**
+- `apps/web/src/hooks/useAllowedCoins.ts`
 
 ---
 
@@ -170,6 +213,9 @@ grep -r "dexscreener\.com" apps/web/src/**/*.tsx
 **Commit 1:** `ac5911d` - Initial commit (baseline before fixes)
 **Commit 2:** `cdd0815` - Fix homepage components (Gem Detector, Watchlist)
 **Commit 3:** `5d3ee56` - Complete API migration (Calculator, Market pages)
+**Commit 4:** `8ae98ab` - Redesign Hot or Not (all coins) - REVERTED
+**Commit 5:** `0cf8ac2` - Fix Hot or Not - revert to single coin search
+**Commit 6:** `180f2d5` - Migrate useAllowedCoins hook to aggregated API
 
 ---
 
@@ -201,8 +247,10 @@ grep -r "dexscreener\.com" apps/web/src/**/*.tsx
 
 **All critical homepage issues have been resolved:**
 - ✅ Gem Detector is now working (fixed missing fields)
+- ✅ Hot or Not is now working (single coin search)
+- ✅ Market Heatmap is now using cached API (fixed useAllowedCoins hook)
 - ✅ All components using backend aggregated APIs
-- ✅ Zero external API calls (except 1 documented TODO)
+- ✅ Zero external API calls (except 1 documented DexScreener TODO)
 - ✅ Expected 50-80% performance improvement
 - ✅ Site is production-ready
 
@@ -213,8 +261,15 @@ grep -r "dexscreener\.com" apps/web/src/**/*.tsx
 - No rate limiting issues
 - Consistent user experience
 
+**Final Verification:**
+- ✅ All pages checked for old API calls
+- ✅ All components verified
+- ✅ All hooks migrated
+- ✅ Dev server running successfully on port 3000
+- ✅ No console errors detected
+
 ---
 
 **Generated:** December 26, 2025
 **By:** Claude Sonnet 4.5 via Claude Code
-**Session Type:** Full debugging and optimization
+**Session Type:** Full debugging and optimization (continued session)
