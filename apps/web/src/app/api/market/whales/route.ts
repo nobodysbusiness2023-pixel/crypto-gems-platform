@@ -14,20 +14,15 @@ export async function GET(request: Request) {
     const data = await cache.get(
       cacheKey,
       async () => {
-        // Use CoinGecko to scan 500+ coins with just 2 API requests
-        const [page1Res, page2Res] = await Promise.all([
-          fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&sparkline=false&price_change_percentage=1h'),
-          fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=2&sparkline=false&price_change_percentage=1h')
-        ])
+        // Use internal proxy to share cache with heatmap and avoid rate limits
+        // Fetch 100 coins (same as heatmap) with 1h price change data
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/coingecko/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=1h`
+        )
 
-        if (!page1Res.ok || !page2Res.ok) throw new Error('CoinGecko API failed')
+        if (!response.ok) throw new Error('CoinGecko proxy failed')
 
-        const [page1, page2] = await Promise.all([
-          page1Res.json(),
-          page2Res.json()
-        ])
-
-        const allCoins = [...page1, ...page2] // 500 coins total
+        const allCoins = await response.json() // 100 coins total
 
         // Filter for high-volume coins and map to pump/dump format
         const pumpDumpData = allCoins
