@@ -39,8 +39,8 @@ export default function PumpDumpCatcher() {
       return response.data
     },
     enabled: !!allowedCoinsData?.symbols,
-    staleTime: 60000, // 60 seconds (optimized)
-    refetchInterval: 60000, // 60 seconds (optimized)
+    staleTime: 300000, // 5 minutes
+    refetchInterval: 300000, // 5 minutes
     refetchOnWindowFocus: false,
   })
 
@@ -152,7 +152,7 @@ export default function PumpDumpCatcher() {
           </button>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <div className="text-gray-400">5min • 3%+ moves</div>
+          <div className="text-gray-400">1h • 3%+ moves</div>
           <div className="text-gray-500">
             Updated: {getRelativeTime(lastUpdate.getTime())}
           </div>
@@ -241,7 +241,7 @@ export default function PumpDumpCatcher() {
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-700/50">
           <div className="text-xs text-gray-500 text-center">
-            Monitoring top 30 USD pairs • Auto-refresh every 60s
+            Monitoring 500+ coins • Auto-refresh every 5 min
           </div>
         </div>
       </div>

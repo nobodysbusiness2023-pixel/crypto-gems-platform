@@ -14,75 +14,48 @@ export async function GET(request: Request) {
     const data = await cache.get(
       cacheKey,
       async () => {
-        // Get Coinbase products
-        const productsRes = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products')
-        if (!productsRes.ok) throw new Error('Coinbase products API failed')
-        const productsData = await productsRes.json()
-        const products = productsData.products || []
+        // Use CoinGecko to scan 500+ coins with just 2 API requests
+        const [page1Res, page2Res] = await Promise.all([
+          fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&sparkline=false&price_change_percentage=1h'),
+          fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=2&sparkline=false&price_change_percentage=1h')
+        ])
 
-        // Get top 30 USD pairs by volume (reduced from 100 for API optimization)
-        const usdPairs = products
-          .filter((p: any) =>
-            p.product_id?.endsWith('-USD') &&
-            p.status === 'online' &&
-            !p.is_disabled &&
-            parseFloat(p.volume_24h || '0') > 500000 // $500K+ volume (higher threshold)
-          )
-          .sort((a: any, b: any) => parseFloat(b.volume_24h || '0') - parseFloat(a.volume_24h || '0'))
-          .slice(0, 30) // Top 30 only to reduce API load
+        if (!page1Res.ok || !page2Res.ok) throw new Error('CoinGecko API failed')
 
-        // Get 5min candles for top pairs only
-        const pumpDumpPromises = usdPairs.map(async (product: any) => {
-          try {
-            const symbol = product.product_id
-            const end = Math.floor(Date.now() / 1000)
-            const start = end - 600 // 10 minutes ago
+        const [page1, page2] = await Promise.all([
+          page1Res.json(),
+          page2Res.json()
+        ])
 
-            const candlesRes = await fetch(
-              `https://api.coinbase.com/api/v3/brokerage/market/products/${symbol}/candles?start=${start}&end=${end}&granularity=FIVE_MINUTE`
-            )
+        const allCoins = [...page1, ...page2] // 500 coins total
 
-            if (!candlesRes.ok) return null
-            const candlesData = await candlesRes.json()
-            const candles = candlesData.candles || []
+        // Filter for high-volume coins and map to pump/dump format
+        const pumpDumpData = allCoins
+          .filter((coin: any) => coin.total_volume > 100000) // $100K+ volume
+          .map((coin: any) => ({
+            symbol: coin.symbol.toUpperCase(),
+            priceChange5m: coin.price_change_percentage_1h_in_currency || 0, // Use 1h as proxy for recent activity
+            volume24h: coin.total_volume,
+            priceChange24h: coin.price_change_percentage_24h || 0,
+            currentPrice: coin.current_price || 0,
+          }))
 
-            if (candles.length < 2) return null
-
-            // Calculate 5min change
-            const current = parseFloat(candles[0].close)
-            const previous = parseFloat(candles[1].close)
-            const change = ((current - previous) / previous) * 100
-
-            return {
-              symbol: product.base_currency_id || symbol.split('-')[0],
-              priceChange5m: change,
-              volume24h: parseFloat(product.volume_24h || '0'),
-              priceChange24h: parseFloat(product.price_percentage_change_24h || '0'),
-            }
-          } catch {
-            return null
-          }
-        })
-
-        const results = await Promise.all(pumpDumpPromises)
-        const pumpDumpData = results.filter(Boolean)
-
-        // Detect pumps and dumps (>3% move in 5min)
+        // Detect pumps and dumps (>3% move in 1h)
         const pumps = pumpDumpData.filter((d: any) => d.priceChange5m > 3)
         const dumps = pumpDumpData.filter((d: any) => d.priceChange5m < -3)
 
         // Detect whale activity (high volume coins with big moves)
-        const avgVolume = products.reduce((sum: number, p: any) =>
-          sum + parseFloat(p.volume_24h || '0'), 0
-        ) / products.length
+        const avgVolume = allCoins.reduce((sum: number, c: any) =>
+          sum + c.total_volume, 0
+        ) / allCoins.length
 
-        const whaleActivity = products
-          .filter((p: any) => parseFloat(p.volume_24h || '0') > avgVolume * 5)
-          .map((p: any) => ({
-            symbol: p.base_currency_id || p.product_id?.split('-')[0] || '',
-            volume: parseFloat(p.volume_24h || '0'),
-            priceChange: parseFloat(p.price_percentage_change_24h || '0'),
-            volumeVsAvg: (parseFloat(p.volume_24h || '0') / avgVolume).toFixed(2) + 'x',
+        const whaleActivity = allCoins
+          .filter((c: any) => c.total_volume > avgVolume * 5)
+          .map((c: any) => ({
+            symbol: c.symbol.toUpperCase(),
+            volume: c.total_volume,
+            priceChange: c.price_change_percentage_24h || 0,
+            volumeVsAvg: (c.total_volume / avgVolume).toFixed(2) + 'x',
           }))
           .slice(0, 20)
 

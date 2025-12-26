@@ -143,7 +143,7 @@ export const TTL = {
   TRENDS: 45000, // 45 seconds
   SENTIMENT: 180000, // 3 minutes
   GEMS: 180000, // 3 minutes
-  WHALES: 60000, // 60 seconds (optimized to reduce API load)
+  WHALES: 300000, // 5 minutes (scanning 500+ coins with CoinGecko)
   HISTORICAL: 300000, // 5 minutes (for historical data that changes slowly)
 } as const
 
