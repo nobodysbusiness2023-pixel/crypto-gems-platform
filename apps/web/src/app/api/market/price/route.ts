@@ -58,7 +58,7 @@ export async function GET(request: Request) {
             if (source === 'binance') return null
 
             try {
-              // Coinbase products
+              // Coinbase products endpoint already includes price and volume data
               const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products', {
                 headers: {
                   'Accept': 'application/json',
@@ -76,49 +76,34 @@ export async function GET(request: Request) {
                 return []
               }
 
-              // Get stats for USD/USDC pairs only
-              const usdPairs = products.filter((p: any) =>
-                p.product_id?.endsWith('-USD') || p.product_id?.endsWith('-USDC')
-              ).slice(0, 100)
-
-              // Fetch stats for each product
-              const statsPromises = usdPairs.map(async (p: any) => {
-                try {
-                  const statsRes = await fetch(
-                    `https://api.coinbase.com/api/v3/brokerage/market/products/${p.product_id}/stats`,
-                    {
-                      headers: {
-                        'Accept': 'application/json',
-                      }
-                    }
-                  )
-                  if (!statsRes.ok) return null
-                  const stats = await statsRes.json()
-
-                  // Return full product with embedded stats
+              // Filter for USD/USDC pairs and transform data
+              const usdPairs = products
+                .filter((p: any) =>
+                  (p.product_id?.endsWith('-USD') || p.product_id?.endsWith('-USDC')) &&
+                  p.status === 'online' &&
+                  !p.is_disabled
+                )
+                .slice(0, 200)
+                .map((p: any) => {
+                  // Products endpoint already includes the data we need
                   return {
                     product_id: p.product_id,
                     product: {
-                      base_currency_id: p.base_currency_id,
-                      quote_currency_id: p.quote_currency_id,
-                      display_name: p.display_name,
+                      base_currency_id: p.base_name,
+                      quote_currency_id: p.quote_name,
+                      display_name: `${p.base_name}/${p.quote_name}`,
                     },
                     stats: {
-                      last: stats.last,
-                      volume: stats.volume,
-                      price_change_percentage_24h: stats.price_change_percentage_24h,
-                      high: stats.high,
-                      low: stats.low,
+                      last: p.price || '0',
+                      volume: p.volume_24h || '0',
+                      price_change_percentage_24h: p.price_percentage_change_24h || '0',
+                      high: p.price || '0', // Estimate
+                      low: p.price || '0',  // Estimate
                     }
                   }
-                } catch (err) {
-                  console.error(`[Coinbase] Failed to fetch stats for ${p.product_id}:`, err)
-                  return null
-                }
-              })
+                })
 
-              const results = await Promise.all(statsPromises)
-              return results.filter(Boolean)
+              return usdPairs
             } catch (err) {
               console.error('[Coinbase] Error:', err)
               return []
