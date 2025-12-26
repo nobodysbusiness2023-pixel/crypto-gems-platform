@@ -12,6 +12,7 @@ interface CoinbaseProduct {
   name: string
   currentPrice: number
   priceChange24h: number
+  priceChange7d: number
   volume24h: number
   marketCap: number
   gemScore: number
@@ -51,8 +52,8 @@ export async function GET(request: Request) {
               !p.base_currency_id.includes('DAI')
             ) || []
 
-            // Get stats for each product
-            const statsPromises = usdPairs.slice(0, 100).map(async (p: any) => {
+            // Get stats for each product (limit to 50 for performance)
+            const statsPromises = usdPairs.slice(0, 50).map(async (p: any) => {
               try {
                 const statsRes = await fetch(
                   `https://api.coinbase.com/api/v3/brokerage/market/products/${p.product_id}/stats`
@@ -62,8 +63,9 @@ export async function GET(request: Request) {
 
                 const currentPrice = parseFloat(stats.last || '0')
                 const priceChange24h = parseFloat(stats.price_change_percentage_24h || '0')
+                const priceChange7d = parseFloat(stats.price_change_percentage_7d || '0')
                 const volume24h = parseFloat(stats.volume || '0')
-                const marketCap = 0 // Not available from Coinbase
+                const marketCap = parseFloat(stats.market_cap || '0')
 
                 // Gem scoring algorithm
                 let gemScore = 0
@@ -134,6 +136,7 @@ export async function GET(request: Request) {
                   name: p.display_name,
                   currentPrice,
                   priceChange24h,
+                  priceChange7d,
                   volume24h,
                   marketCap,
                   gemScore,

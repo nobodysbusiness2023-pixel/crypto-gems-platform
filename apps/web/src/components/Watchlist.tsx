@@ -180,8 +180,9 @@ export default function Watchlist() {
     }
 
     try {
-      const response = await fetch('/api/binance/ticker/24hr')
-      const allTickers = await response.json()
+      const response = await fetch('/api/market/price?source=binance')
+      const data = await response.json()
+      const allTickers = data.binance || []
 
       const results = allTickers
         .filter((t: any) => {
