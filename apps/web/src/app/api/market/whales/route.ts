@@ -14,13 +14,20 @@ export async function GET(request: Request) {
     const data = await cache.get(
       cacheKey,
       async () => {
-        // Use internal proxy to share cache with heatmap and avoid rate limits
-        // Fetch 100 coins (same as heatmap) with 1h price change data
+        // Fetch top 100 coins with 1h price change data
+        // Same dataset as heatmap for consistency
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/coingecko/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=1h`
+          'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=1h',
+          {
+            headers: {
+              'Accept': 'application/json',
+            },
+          }
         )
 
-        if (!response.ok) throw new Error('CoinGecko proxy failed')
+        if (!response.ok) {
+          throw new Error(`CoinGecko API failed: ${response.status}`)
+        }
 
         const allCoins = await response.json() // 100 coins total
 
