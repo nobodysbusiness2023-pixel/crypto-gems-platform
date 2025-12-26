@@ -1,34 +1,29 @@
 'use client'
 
-import { memo, useMemo } from 'react'
+import { memo } from 'react'
 import { useTopCoins } from '@/hooks/useMarketData'
-import { useAllowedCoins, filterAllowedCoins } from '@/hooks/useAllowedCoins'
 import Link from 'next/link'
 
 function MarketHeatmap() {
-  const { data: coins, isLoading } = useTopCoins(100) // Fetch more to have enough after filtering
-  const { data: allowedCoinsData } = useAllowedCoins()
+  const { data: coins, isLoading } = useTopCoins(150) // Fetch 150 top coins for dense heatmap
 
-  // Filter to only Coinbase/Kraken coins
-  const filteredCoins = useMemo(() =>
-    filterAllowedCoins(coins || [], allowedCoinsData?.symbols),
-    [coins, allowedCoinsData?.symbols]
-  )
+  // Use all coins - no filtering for maximum visual impact
+  const displayCoins = coins || []
 
   if (isLoading) {
     return (
-      <div className="glass rounded-lg p-6 animate-pulse">
+      <div className="glass rounded-lg p-6 animate-pulse border border-gray-800/50">
         <div className="h-6 bg-gray-800 rounded w-1/3 mb-4"></div>
-        <div className="grid grid-cols-5 gap-2">
-          {[...Array(25)].map((_, i) => (
-            <div key={i} className="h-24 bg-gray-800 rounded"></div>
+        <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-2">
+          {[...Array(80)].map((_, i) => (
+            <div key={i} className="h-20 bg-gray-800 rounded-xl"></div>
           ))}
         </div>
       </div>
     )
   }
 
-  if (!filteredCoins || filteredCoins.length === 0) return null
+  if (!displayCoins || displayCoins.length === 0) return null
 
   const getColor = (change: number) => {
     // More intense, vibrant colors with gradients and shadows
@@ -87,8 +82,8 @@ function MarketHeatmap() {
       </div>
 
       {/* Enhanced grid with better spacing */}
-      <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2 min-h-[400px]">
-        {filteredCoins.slice(0, 60).map((coin) => {
+      <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 lg:grid-cols-14 xl:grid-cols-16 gap-2 min-h-[500px]">
+        {displayCoins.slice(0, 100).map((coin) => {
           const change = coin.price_change_percentage_24h
           const absChange = Math.abs(change)
           return (
@@ -145,7 +140,7 @@ function MarketHeatmap() {
           <span className="font-semibold text-gray-300">Size</span> = Market cap • <span className="font-semibold text-gray-300">Color</span> = 24h change
         </div>
         <div className="text-gray-500">
-          {filteredCoins.length} coins tracked
+          {displayCoins.slice(0, 100).length} / {displayCoins.length} coins shown
         </div>
       </div>
 
