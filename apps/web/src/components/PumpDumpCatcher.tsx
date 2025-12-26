@@ -241,7 +241,7 @@ export default function PumpDumpCatcher() {
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-700/50">
           <div className="text-xs text-gray-500 text-center">
-            Monitoring all coins • Auto-refresh every 30s
+            Monitoring top 200 coins • Auto-refresh every 30s
           </div>
         </div>
       </div>

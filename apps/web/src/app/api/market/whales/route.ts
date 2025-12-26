@@ -28,9 +28,10 @@ export async function GET(request: Request) {
             if (!tickerRes.ok) throw new Error('Binance ticker API failed')
             const tickers = await tickerRes.json()
 
-            // Get ALL coins sorted by volume (no limit)
+            // Get top 200 coins by volume (balanced between coverage and performance)
             const allCoins = tickers
               .sort((a: any, b: any) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+              .slice(0, 200)
 
             // Get 5-min klines for each to detect rapid moves
             const klinesPromises = allCoins.map(async (ticker: any) => {
