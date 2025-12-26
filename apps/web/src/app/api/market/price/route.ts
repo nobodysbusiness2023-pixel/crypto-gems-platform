@@ -83,7 +83,6 @@ export async function GET(request: Request) {
                   p.status === 'online' &&
                   !p.is_disabled
                 )
-                .slice(0, 200)
                 .map((p: any) => {
                   // Products endpoint already includes the data we need
                   return {
