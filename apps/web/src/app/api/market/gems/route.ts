@@ -44,10 +44,10 @@ export async function GET(request: Request) {
             const data = await res.json()
             const products = data.products || []
 
-            // Filter USD/USDC pairs and process directly from products endpoint
+            // Filter USD pairs only (top 5)
             const usdPairs = products
               .filter((p: any) =>
-                (p.product_id?.endsWith('-USD') || p.product_id?.endsWith('-USDC')) &&
+                p.product_id?.endsWith('-USD') &&
                 p.status === 'online' &&
                 !p.is_disabled &&
                 !p.base_currency_id?.includes('USD') &&
