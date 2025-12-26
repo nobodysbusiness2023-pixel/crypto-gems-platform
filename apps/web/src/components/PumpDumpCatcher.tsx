@@ -59,7 +59,7 @@ export default function PumpDumpCatcher() {
         results.push({
           symbol: baseSymbol,
           name: baseSymbol,
-          priceChange: pump.priceChange15m,
+          priceChange: pump.priceChange5m,
           currentPrice: '0', // Not needed for display
           volume: pump.volume24h?.toString() || '0',
           timestamp: now,
@@ -76,7 +76,7 @@ export default function PumpDumpCatcher() {
         results.push({
           symbol: baseSymbol,
           name: baseSymbol,
-          priceChange: dump.priceChange15m,
+          priceChange: dump.priceChange5m,
           currentPrice: '0', // Not needed for display
           volume: dump.volume24h?.toString() || '0',
           timestamp: now,
@@ -152,7 +152,7 @@ export default function PumpDumpCatcher() {
           </button>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <div className="text-gray-400">15min • 5%+ moves</div>
+          <div className="text-gray-400">5min • 3%+ moves</div>
           <div className="text-gray-500">
             Updated: {getRelativeTime(lastUpdate.getTime())}
           </div>
@@ -241,7 +241,7 @@ export default function PumpDumpCatcher() {
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-700/50">
           <div className="text-xs text-gray-500 text-center">
-            Monitoring top 50 pairs • Auto-refresh every 30s
+            Monitoring all coins • Auto-refresh every 30s
           </div>
         </div>
       </div>

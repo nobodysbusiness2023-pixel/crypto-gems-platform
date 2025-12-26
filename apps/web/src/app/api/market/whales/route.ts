@@ -22,22 +22,21 @@ export async function GET(request: Request) {
             return await res.json()
           },
 
-          // Top pairs by volume for pump/dump detection
+          // All pairs for pump/dump detection
           pumpDump: async () => {
             const tickerRes = await fetch('https://api.binance.com/api/v3/ticker/24hr')
             if (!tickerRes.ok) throw new Error('Binance ticker API failed')
             const tickers = await tickerRes.json()
 
-            // Get top 50 by volume
-            const top50 = tickers
+            // Get ALL coins sorted by volume (no limit)
+            const allCoins = tickers
               .sort((a: any, b: any) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
-              .slice(0, 50)
 
-            // Get 15-min klines for each to detect rapid moves
-            const klinesPromises = top50.map(async (ticker: any) => {
+            // Get 5-min klines for each to detect rapid moves
+            const klinesPromises = allCoins.map(async (ticker: any) => {
               try {
                 const res = await fetch(
-                  `https://api.binance.com/api/v3/klines?symbol=${ticker.symbol}&interval=15m&limit=2`
+                  `https://api.binance.com/api/v3/klines?symbol=${ticker.symbol}&interval=5m&limit=2`
                 )
                 if (!res.ok) return null
 
@@ -50,7 +49,7 @@ export async function GET(request: Request) {
 
                 return {
                   symbol: ticker.symbol,
-                  priceChange15m: change,
+                  priceChange5m: change,
                   volume24h: parseFloat(ticker.quoteVolume),
                   priceChange24h: parseFloat(ticker.priceChangePercent),
                 }
@@ -64,10 +63,10 @@ export async function GET(request: Request) {
           },
         })
 
-        // Detect pumps and dumps (>5% move in 15 min)
+        // Detect pumps and dumps (>3% move in 5 min)
         const pumpDumpData = results.pumpDump || []
-        const pumps = pumpDumpData.filter((d: any) => d.priceChange15m > 5)
-        const dumps = pumpDumpData.filter((d: any) => d.priceChange15m < -5)
+        const pumps = pumpDumpData.filter((d: any) => d.priceChange5m > 3)
+        const dumps = pumpDumpData.filter((d: any) => d.priceChange5m < -3)
 
         // Detect whale activity (unusual volume spikes)
         const tickers = results.binanceTickers || []
