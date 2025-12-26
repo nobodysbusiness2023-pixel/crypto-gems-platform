@@ -83,8 +83,8 @@ function MarketHeatmap() {
 
       {/* Enhanced grid with better spacing */}
       <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 lg:grid-cols-14 xl:grid-cols-16 gap-2 min-h-[500px]">
-        {displayCoins.slice(0, 100).map((coin) => {
-          const change = coin.price_change_percentage_24h
+        {displayCoins.slice(0, 100).filter(coin => coin.price_change_percentage_24h != null).map((coin) => {
+          const change = coin.price_change_percentage_24h || 0
           const absChange = Math.abs(change)
           return (
             <Link
@@ -140,7 +140,7 @@ function MarketHeatmap() {
           <span className="font-semibold text-gray-300">Size</span> = Market cap • <span className="font-semibold text-gray-300">Color</span> = 24h change
         </div>
         <div className="text-gray-500">
-          {displayCoins.slice(0, 100).length} / {displayCoins.length} coins shown
+          {displayCoins.filter(c => c.price_change_percentage_24h != null).slice(0, 100).length} coins shown
         </div>
       </div>
 
