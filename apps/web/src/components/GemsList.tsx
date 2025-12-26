@@ -150,7 +150,6 @@ export default function GemsList() {
                     </span>
                   </div>
                 )}
-                </div>
               </div>
             )
           })}
