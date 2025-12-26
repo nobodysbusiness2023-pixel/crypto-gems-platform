@@ -152,7 +152,7 @@ export default function PumpDumpCatcher() {
           </button>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <div className="text-gray-400">24h • 3%+ moves</div>
+          <div className="text-gray-400">5min • 3%+ moves</div>
           <div className="text-gray-500">
             Updated: {getRelativeTime(lastUpdate.getTime())}
           </div>
@@ -241,7 +241,7 @@ export default function PumpDumpCatcher() {
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-700/50">
           <div className="text-xs text-gray-500 text-center">
-            Monitoring top 200 coins • Auto-refresh every 30s
+            Monitoring top 100 USD pairs • Auto-refresh every 30s
           </div>
         </div>
       </div>
