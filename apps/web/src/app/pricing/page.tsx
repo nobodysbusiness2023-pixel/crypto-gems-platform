@@ -68,7 +68,7 @@ export default function PricingPage() {
               </div>
             </div>
             <Link
-              href="https://tradingcommandcenter.com"
+              href="https://tradingcommandcenter.cloud/"
               target="_blank"
               className="px-6 py-3 bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold rounded-lg hover:from-orange-600 hover:to-pink-700 transition whitespace-nowrap"
             >

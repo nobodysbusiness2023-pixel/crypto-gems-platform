@@ -8,7 +8,7 @@ export default function GoLiveButton() {
 
       {/* Button */}
       <a
-        href="https://oietbet.cc"
+        href="https://tradingcommandcenter.cloud/"
         target="_blank"
         rel="noopener noreferrer"
         className="relative flex items-center justify-center px-12 py-6 bg-gradient-to-r from-red-600 to-orange-600 rounded-lg font-black text-white text-3xl shadow-2xl transform hover:scale-105 transition-all duration-200 overflow-hidden group"
