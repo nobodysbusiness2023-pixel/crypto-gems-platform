@@ -20,18 +20,18 @@ export async function GET(request: Request) {
         const productsData = await productsRes.json()
         const products = productsData.products || []
 
-        // Get top USD pairs by volume
+        // Get top 30 USD pairs by volume (reduced from 100 for API optimization)
         const usdPairs = products
           .filter((p: any) =>
             p.product_id?.endsWith('-USD') &&
             p.status === 'online' &&
             !p.is_disabled &&
-            parseFloat(p.volume_24h || '0') > 100000 // $100K+ volume
+            parseFloat(p.volume_24h || '0') > 500000 // $500K+ volume (higher threshold)
           )
           .sort((a: any, b: any) => parseFloat(b.volume_24h || '0') - parseFloat(a.volume_24h || '0'))
-          .slice(0, 100)
+          .slice(0, 30) // Top 30 only to reduce API load
 
-        // Get 5min candles for each pair
+        // Get 5min candles for top pairs only
         const pumpDumpPromises = usdPairs.map(async (product: any) => {
           try {
             const symbol = product.product_id
