@@ -14,54 +14,37 @@ export async function GET(request: Request) {
     const data = await cache.get(
       cacheKey,
       async () => {
-        const results = await fetchParallel({
-          // Binance ticker for all pairs
-          binanceTickers: async () => {
-            const res = await fetch('https://api.binance.com/api/v3/ticker/24hr')
-            if (!res.ok) throw new Error('Binance ticker API failed')
-            return await res.json()
-          },
+        // Use CoinGecko since Binance is geo-blocked
+        const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1&sparkline=false&price_change_percentage=24h')
+        if (!res.ok) throw new Error('CoinGecko API failed')
+        const coins = await res.json()
 
-          // All pairs for pump/dump detection (using ticker data)
-          pumpDump: async () => {
-            const tickerRes = await fetch('https://api.binance.com/api/v3/ticker/24hr')
-            if (!tickerRes.ok) throw new Error('Binance ticker API failed')
-            const tickers = await tickerRes.json()
+        // Filter coins with >3% 24h change and > $1M volume
+        const pumpDumpData = coins
+          .filter((coin: any) => coin.total_volume > 1000000)
+          .map((coin: any) => ({
+            symbol: coin.symbol.toUpperCase(),
+            priceChange5m: coin.price_change_percentage_24h || 0,
+            volume24h: coin.total_volume,
+            priceChange24h: coin.price_change_percentage_24h || 0,
+          }))
 
-            // Get top 200 coins by volume
-            const topCoins = tickers
-              .sort((a: any, b: any) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
-              .slice(0, 200)
-              .map((ticker: any) => ({
-                symbol: ticker.symbol,
-                priceChange5m: parseFloat(ticker.priceChangePercent), // Use 24h as proxy since klines blocked
-                volume24h: parseFloat(ticker.quoteVolume),
-                priceChange24h: parseFloat(ticker.priceChangePercent),
-              }))
-              .filter((coin: any) => coin.volume24h > 1000000) // Only high-volume coins
-
-            return topCoins
-          },
-        })
-
-        // Detect pumps and dumps (>3% move in 5 min)
-        const pumpDumpData = results.pumpDump || []
+        // Detect pumps and dumps (>3% move in 24h)
         const pumps = pumpDumpData.filter((d: any) => d.priceChange5m > 3)
         const dumps = pumpDumpData.filter((d: any) => d.priceChange5m < -3)
 
-        // Detect whale activity (unusual volume spikes)
-        const tickers = results.binanceTickers || []
-        const avgVolume = tickers.reduce((sum: number, t: any) =>
-          sum + parseFloat(t.quoteVolume), 0
-        ) / tickers.length
+        // Detect whale activity (high volume coins with big moves)
+        const avgVolume = coins.reduce((sum: number, c: any) =>
+          sum + c.total_volume, 0
+        ) / coins.length
 
-        const whaleActivity = tickers
-          .filter((t: any) => parseFloat(t.quoteVolume) > avgVolume * 5)
-          .map((t: any) => ({
-            symbol: t.symbol,
-            volume: parseFloat(t.quoteVolume),
-            priceChange: parseFloat(t.priceChangePercent),
-            volumeVsAvg: (parseFloat(t.quoteVolume) / avgVolume).toFixed(2) + 'x',
+        const whaleActivity = coins
+          .filter((c: any) => c.total_volume > avgVolume * 5)
+          .map((c: any) => ({
+            symbol: c.symbol.toUpperCase(),
+            volume: c.total_volume,
+            priceChange: c.price_change_percentage_24h || 0,
+            volumeVsAvg: (c.total_volume / avgVolume).toFixed(2) + 'x',
           }))
           .slice(0, 20)
 
