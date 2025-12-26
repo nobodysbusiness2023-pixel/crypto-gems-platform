@@ -38,15 +38,16 @@ export default function CalculatorPage() {
     try {
       const symbol = coinSymbol.trim().toUpperCase()
 
-      // Fetch from Binance for 24h data
-      const binanceResponse = await axios.get(`/api/binance/ticker/24hr?symbol=${symbol}USDT`)
-      const binanceData = binanceResponse.data
+      // Fetch from aggregated market price endpoint
+      const binanceResponse = await axios.get(`/api/market/price?source=binance&symbol=${symbol}USDT`)
+      const responseData = binanceResponse.data
+      const binanceData = responseData.binance || []
 
-      if (!binanceData || binanceData.length === 0) {
+      const ticker = binanceData.find((t: any) => t.symbol === `${symbol}USDT`)
+
+      if (!ticker) {
         throw new Error('Coin not found on Binance')
       }
-
-      const ticker = Array.isArray(binanceData) ? binanceData[0] : binanceData
 
       // Auto-populate form fields
       setVolume24h(ticker.quoteVolume || ticker.volume || '0')
@@ -71,8 +72,10 @@ export default function CalculatorPage() {
                            symbol.toLowerCase() === 'dot' ? 'polkadot' :
                            symbol.toLowerCase()
 
-        const cgResponse = await axios.get(`https://api.coingecko.com/api/v3/coins/${coinGeckoId}?localization=false&tickers=false&community_data=false&developer_data=false`)
-        const cgData = cgResponse.data
+        // Fetch from aggregated sentiment endpoint (includes CoinGecko data)
+        const sentimentResponse = await axios.get('/api/market/sentiment')
+        const sentimentData = sentimentResponse.data
+        const cgData = sentimentData.global?.data || {}
 
         setPriceChange7d(cgData.market_data?.price_change_percentage_7d?.toFixed(2) || '0')
 

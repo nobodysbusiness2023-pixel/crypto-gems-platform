@@ -59,19 +59,26 @@ export default function MarketPage({ params }: { params: Promise<{ id: string }>
   const productId = id.toUpperCase()
   const { setSelectedPair, timeframe, setTimeframe } = useChartStore()
 
-  // Fetch product details
+  // Fetch product details from aggregated market price endpoint
   const { data: product, isLoading, error: fetchError } = useQuery({
-    queryKey: ['coinbase-product', productId],
+    queryKey: ['market-product', productId],
     queryFn: async () => {
-      const response = await fetch(`/api/coinbase/products/${productId}`)
+      const response = await fetch(`/api/market/price?source=coinbase&symbol=${productId}`)
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to fetch product details')
+        throw new Error('Failed to fetch product details')
       }
-      return response.json() as Promise<ProductDetails>
+      const data = await response.json()
+      const coinbaseData = data.coinbase || []
+      const productMatch = coinbaseData.find((p: any) => p.product_id === productId)
+
+      if (!productMatch) {
+        throw new Error('Product not found')
+      }
+
+      return productMatch as ProductDetails
     },
-    refetchInterval: 10000, // 10 seconds
-    staleTime: 5000,
+    refetchInterval: 10000, // 10 seconds (matches price endpoint TTL)
+    staleTime: 10000,
     retry: 1, // Only retry once
   })
 
