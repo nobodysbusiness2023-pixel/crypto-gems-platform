@@ -41,31 +41,28 @@ export async function GET(request: Request) {
           coinbase: async () => {
             const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products')
             if (!res.ok) throw new Error('Coinbase API failed')
-            const products = await res.json()
+            const data = await res.json()
+            const products = data.products || []
 
-            // Filter USD/USDC pairs
-            const usdPairs = products.products?.filter((p: any) =>
-              (p.quote_currency_id === 'USD' || p.quote_currency_id === 'USDC') &&
-              !p.base_currency_id.includes('USD') &&
-              !p.base_currency_id.includes('USDC') &&
-              !p.base_currency_id.includes('USDT') &&
-              !p.base_currency_id.includes('DAI')
-            ) || []
+            // Filter USD/USDC pairs and process directly from products endpoint
+            const usdPairs = products
+              .filter((p: any) =>
+                (p.product_id?.endsWith('-USD') || p.product_id?.endsWith('-USDC')) &&
+                p.status === 'online' &&
+                !p.is_disabled &&
+                !p.base_currency_id?.includes('USD') &&
+                !p.base_currency_id?.includes('USDT') &&
+                !p.base_currency_id?.includes('DAI')
+              )
+              .map((p: any) => {
+                // Products endpoint already includes price, volume, and 24h change data
+                const currentPrice = parseFloat(p.price || '0')
+                const priceChange24h = parseFloat(p.price_percentage_change_24h || '0')
+                const volume24h = parseFloat(p.volume_24h || '0')
 
-            // Get stats for each product (limit to 50 for performance)
-            const statsPromises = usdPairs.slice(0, 50).map(async (p: any) => {
-              try {
-                const statsRes = await fetch(
-                  `https://api.coinbase.com/api/v3/brokerage/market/products/${p.product_id}/stats`
-                )
-                if (!statsRes.ok) return null
-                const stats = await statsRes.json()
-
-                const currentPrice = parseFloat(stats.last || '0')
-                const priceChange24h = parseFloat(stats.price_change_percentage_24h || '0')
-                const priceChange7d = parseFloat(stats.price_change_percentage_7d || '0')
-                const volume24h = parseFloat(stats.volume || '0')
-                const marketCap = parseFloat(stats.market_cap || '0')
+                // Calculate listing age in days (if view_only is false, it's newer/tradeable)
+                const isNewListing = p.view_only === false && p.trading_disabled === false
+                const listingBonus = isNewListing ? 10 : 0
 
                 // Gem scoring algorithm
                 let gemScore = 0
@@ -82,9 +79,11 @@ export async function GET(request: Request) {
                 } else if (priceChange24h > 5) {
                   signals.momentum = 15
                   reasoning.push(`➕ Good uptrend: +${priceChange24h.toFixed(1)}%`)
-                } else if (priceChange24h > 0) {
+                } else if (priceChange24h > 2) {
                   signals.momentum = 10
                   reasoning.push(`Positive movement: +${priceChange24h.toFixed(1)}%`)
+                } else if (priceChange24h > 0) {
+                  signals.momentum = 5
                 }
 
                 // 2. Volume Score (0-25 points)
@@ -100,56 +99,67 @@ export async function GET(request: Request) {
                 } else if (volume24h > 1000000) {
                   signals.volume = 10
                   reasoning.push(`Decent trading activity`)
+                } else if (volume24h > 100000) {
+                  signals.volume = 5
                 }
 
                 // 3. Volatility Score (0-25 points)
-                if (Math.abs(priceChange24h) > 15) {
+                if (Math.abs(priceChange24h) > 20) {
                   signals.volatility = 25
-                  reasoning.push(`⚡ High volatility - big moves`)
-                } else if (Math.abs(priceChange24h) > 10) {
+                  reasoning.push(`⚡ Extreme volatility - massive moves`)
+                } else if (Math.abs(priceChange24h) > 15) {
                   signals.volatility = 20
+                  reasoning.push(`High volatility - big moves`)
+                } else if (Math.abs(priceChange24h) > 10) {
+                  signals.volatility = 15
                   reasoning.push(`Active price action`)
                 } else if (Math.abs(priceChange24h) > 5) {
-                  signals.volatility = 15
+                  signals.volatility = 10
                   reasoning.push(`Moderate volatility`)
+                } else if (Math.abs(priceChange24h) > 2) {
+                  signals.volatility = 5
                 }
 
-                // 4. Potential Score (0-25 points) - Based on volume as proxy for market cap
-                if (volume24h < 5000000) {
+                // 4. Potential Score (0-25 points) - Favor smaller volume (newer/smaller coins)
+                if (volume24h < 1000000) {
                   signals.potential = 25
-                  reasoning.push(`💎 Small cap - huge potential`)
-                } else if (volume24h < 20000000) {
+                  reasoning.push(`💎 Micro-cap gem - massive upside potential`)
+                } else if (volume24h < 5000000) {
                   signals.potential = 20
+                  reasoning.push(`Small cap - high growth potential`)
+                } else if (volume24h < 20000000) {
+                  signals.potential = 15
                   reasoning.push(`Mid-small cap opportunity`)
                 } else if (volume24h < 50000000) {
-                  signals.potential = 15
-                  reasoning.push(`Established but room to grow`)
-                } else {
                   signals.potential = 10
-                  reasoning.push(`Large cap with stability`)
+                  reasoning.push(`Established with room to grow`)
+                } else {
+                  signals.potential = 5
                 }
 
-                gemScore = Object.values(signals).reduce((sum, val) => sum + val, 0)
+                gemScore = Object.values(signals).reduce((sum, val) => sum + val, 0) + listingBonus
+
+                // Add new listing badge
+                if (isNewListing) {
+                  reasoning.unshift(`🆕 New/Active listing - early opportunity`)
+                }
 
                 return {
-                  symbol: p.base_currency_id,
-                  name: p.display_name,
+                  symbol: p.base_currency_id || p.base_name,
+                  name: p.display_name || `${p.base_name}/${p.quote_name}`,
                   currentPrice,
                   priceChange24h,
-                  priceChange7d,
+                  priceChange7d: 0, // Not available in products endpoint
                   volume24h,
-                  marketCap,
+                  marketCap: 0, // Not available in products endpoint
                   gemScore,
                   signals,
-                  reasoning,
+                  reasoning: reasoning.slice(0, 3), // Limit to top 3 reasons
                 }
-              } catch {
-                return null
-              }
-            })
+              })
+              .filter((p: any) => p.currentPrice > 0 && p.volume24h > 0) // Only coins with actual data
 
-            const stats = await Promise.all(statsPromises)
-            return stats.filter(Boolean) as CoinbaseProduct[]
+            return usdPairs
           },
         })
 
