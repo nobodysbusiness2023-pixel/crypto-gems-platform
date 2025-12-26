@@ -122,62 +122,34 @@ export default function GemsList() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 mb-2">
+                <div className="grid grid-cols-3 gap-3">
                   <div>
                     <div className="text-xs text-gray-500">Price</div>
-                    <div className="font-mono text-xs text-white">
+                    <div className="font-mono text-sm font-bold text-white">
                       ${gem.currentPrice.toFixed(gem.currentPrice < 1 ? 4 : 2)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-gray-500">24h</div>
-                    <div className={`font-mono text-xs font-medium ${isPositive ? 'text-green-400' : 'text-red-400'}`}>
+                    <div className="text-xs text-gray-500">24h Change</div>
+                    <div className={`font-mono text-sm font-bold ${isPositive ? 'text-green-400' : 'text-red-400'}`}>
                       {isPositive ? '+' : ''}{gem.priceChange24h.toFixed(1)}%
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-gray-500">MCap</div>
-                    <div className="font-mono text-xs text-white">
-                      ${gem.marketCap > 1000000 ? `${(gem.marketCap / 1000000).toFixed(1)}M` : `${(gem.marketCap / 1000).toFixed(0)}K`}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500">Vol</div>
-                    <div className="font-mono text-xs text-white">
+                    <div className="text-xs text-gray-500">Volume</div>
+                    <div className="font-mono text-sm font-bold text-white">
                       ${gem.volume24h > 1000000 ? `${(gem.volume24h / 1000000).toFixed(1)}M` : `${(gem.volume24h / 1000).toFixed(0)}K`}
                     </div>
                   </div>
                 </div>
 
-                {/* Signal Breakdown - Compact */}
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <div className="flex items-center space-x-1">
-                    <span className="text-gray-500">M:</span>
-                    <span className="font-bold text-blue-400">{gem.signals.momentum}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <span className="text-gray-500">V:</span>
-                    <span className="font-bold text-purple-400">{gem.signals.volume}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <span className="text-gray-500">Vol:</span>
-                    <span className="font-bold text-orange-400">{gem.signals.volatility}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <span className="text-gray-500">P:</span>
-                    <span className="font-bold text-green-400">{gem.signals.potential}</span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1">
-                  {gem.reasoning.slice(0, 2).map((reason, idx) => (
-                    <span
-                      key={idx}
-                      className="px-1.5 py-0.5 bg-blue-500/10 text-blue-300 text-xs rounded border border-blue-500/20"
-                    >
-                      {reason}
+                {gem.reasoning && gem.reasoning.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-gray-700/30">
+                    <span className="px-2 py-1 bg-blue-500/10 text-blue-300 text-xs rounded border border-blue-500/20">
+                      {gem.reasoning[0]}
                     </span>
-                  ))}
+                  </div>
+                )}
                 </div>
               </div>
             )
