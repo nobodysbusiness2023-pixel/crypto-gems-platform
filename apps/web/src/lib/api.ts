@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-// CoinGecko API client (proxied through Next.js API routes)
+// CoinGecko API client (direct - backend proxy routes exist for caching)
 export const coinGeckoAPI = axios.create({
   baseURL: '/api/coingecko',
-  timeout: 10000,
+  timeout: 15000, // Increased timeout
 })
 
 // CryptoCompare API client

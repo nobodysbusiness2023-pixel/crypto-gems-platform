@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCoinDetails, useTrendingCoins } from '@/hooks/useMarketData'
 import axios from 'axios'
@@ -30,6 +30,15 @@ export default function HotCoinIndicator() {
 
   // Fetch trending coins
   const { data: trendingData } = useTrendingCoins()
+
+  // Auto-analyze BTC on component mount
+  useEffect(() => {
+    if (!coinDetails && selectedCoinId === 'bitcoin') {
+      // Trigger initial load by setting analyzing state briefly
+      setAnalyzing(true)
+      setTimeout(() => setAnalyzing(false), 1000)
+    }
+  }, [])
 
   // Fetch Binance 24hr ticker data from aggregated endpoint
   const { data: binanceData } = useQuery({
