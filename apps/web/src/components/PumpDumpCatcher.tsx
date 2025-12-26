@@ -152,7 +152,7 @@ export default function PumpDumpCatcher() {
           </button>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <div className="text-gray-400">1h • 3%+ moves</div>
+          <div className="text-gray-400">24h • 3%+ moves</div>
           <div className="text-gray-500">
             Updated: {getRelativeTime(lastUpdate.getTime())}
           </div>

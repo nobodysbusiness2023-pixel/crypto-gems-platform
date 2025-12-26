@@ -14,10 +14,10 @@ export async function GET(request: Request) {
     const data = await cache.get(
       cacheKey,
       async () => {
-        // Fetch top 100 coins with 1h price change data
-        // Same dataset as heatmap for consistency
+        // Fetch top 100 coins with 24h price change data
+        // Uses EXACT same query as heatmap to maximize cache hits
         const response = await fetch(
-          'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=1h',
+          'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h',
           {
             headers: {
               'Accept': 'application/json',
@@ -36,13 +36,13 @@ export async function GET(request: Request) {
           .filter((coin: any) => coin.total_volume > 100000) // $100K+ volume
           .map((coin: any) => ({
             symbol: coin.symbol.toUpperCase(),
-            priceChange5m: coin.price_change_percentage_1h_in_currency || 0, // Use 1h as proxy for recent activity
+            priceChange5m: coin.price_change_percentage_24h || 0, // Use 24h price change
             volume24h: coin.total_volume,
             priceChange24h: coin.price_change_percentage_24h || 0,
             currentPrice: coin.current_price || 0,
           }))
 
-        // Detect pumps and dumps (>3% move in 1h)
+        // Detect pumps and dumps (>3% move in 24h)
         const pumps = pumpDumpData.filter((d: any) => d.priceChange5m > 3)
         const dumps = pumpDumpData.filter((d: any) => d.priceChange5m < -3)
 
