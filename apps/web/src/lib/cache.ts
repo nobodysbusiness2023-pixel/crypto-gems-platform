@@ -119,6 +119,15 @@ class TieredCache {
   }
 
   /**
+   * Get stale data from cache (even if expired)
+   * Used for graceful degradation when all APIs fail
+   */
+  getStale<T>(key: string): T | null {
+    const entry = this.cache.get(key)
+    return entry ? entry.data : null
+  }
+
+  /**
    * Get cache statistics
    */
   getStats() {
@@ -137,14 +146,24 @@ class TieredCache {
 // Singleton instance
 export const cache = new TieredCache()
 
-// TTL constants (in milliseconds)
+// TTL constants (in milliseconds) - OPTIMIZED
 export const TTL = {
-  PRICE_VOLUME: 10000, // 10 seconds
-  TRENDS: 45000, // 45 seconds
-  SENTIMENT: 180000, // 3 minutes
-  GEMS: 180000, // 3 minutes
-  WHALES: 300000, // 5 minutes (scanning 500+ coins with CoinGecko)
-  HISTORICAL: 300000, // 5 minutes (for historical data that changes slowly)
+  // Real-time data (fast-moving)
+  TICKER_FAST: 5000,       // 5s  - Real-time prices for volatile pairs
+  TICKER_SLOW: 30000,      // 30s - Less volatile pairs
+  PRICE_VOLUME: 10000,     // 10s - Price & volume data (backward compat)
+  WHALES: 30000,           // 30s - Pump/dump detection (fast-moving)
+
+  // Market data (medium refresh)
+  MARKET_CAP: 60000,       // 1m  - Market cap rankings
+  TRENDS: 120000,          // 2m  - Trending coins
+
+  // Sentiment data (slow refresh)
+  SENTIMENT: 300000,       // 5m  - Fear/Greed, BTC 200d SMA
+  GEMS: 600000,            // 10m - Gem scores (expensive calculation)
+
+  // Historical data (static)
+  HISTORICAL: 3600000,     // 1h  - OHLCV candles (rarely changes)
 } as const
 
 /**

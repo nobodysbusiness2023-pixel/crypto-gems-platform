@@ -25,9 +25,6 @@ export default function Header() {
               <Link href="/charts" className="text-gray-300 hover:text-white transition">
                 Advanced Charts
               </Link>
-              <Link href="/movers" className="text-gray-300 hover:text-white transition">
-                Market Movers
-              </Link>
               <Link href="/cycles" className="text-gray-300 hover:text-white transition">
                 Market Cycles
               </Link>

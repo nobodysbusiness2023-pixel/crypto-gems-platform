@@ -167,20 +167,36 @@ export default function BitcoinCycleChart() {
       <div className="mt-4 pt-4 border-t border-gray-700/50">
         <h4 className="text-xs font-medium text-gray-400 uppercase mb-2">Cycle Phases</h4>
         <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-gray-300">📥 Accumulation</span>
+          <div className={`flex items-center justify-between p-2 rounded ${
+            currentCycle.progress < 25 ? 'bg-blue-500/10 border border-blue-500/30' : ''
+          }`}>
+            <div className={currentCycle.progress < 25 ? 'text-blue-400 font-bold' : 'text-gray-300'}>
+              📥 Accumulation {currentCycle.progress < 25 && '← Current'}
+            </div>
             <span className="text-blue-400">0-25%</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-gray-300">📈 Bull Run Start</span>
+          <div className={`flex items-center justify-between p-2 rounded ${
+            currentCycle.progress >= 25 && currentCycle.progress < 50 ? 'bg-green-500/10 border border-green-500/30' : ''
+          }`}>
+            <div className={currentCycle.progress >= 25 && currentCycle.progress < 50 ? 'text-green-400 font-bold' : 'text-gray-300'}>
+              📈 Bull Run Start {currentCycle.progress >= 25 && currentCycle.progress < 50 && '← Current'}
+            </div>
             <span className="text-green-400">25-50%</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-gray-300">🚀 Peak Zone</span>
+          <div className={`flex items-center justify-between p-2 rounded ${
+            currentCycle.progress >= 50 && currentCycle.progress < 75 ? 'bg-yellow-500/10 border border-yellow-500/30' : ''
+          }`}>
+            <div className={currentCycle.progress >= 50 && currentCycle.progress < 75 ? 'text-yellow-400 font-bold' : 'text-gray-300'}>
+              🚀 Peak Zone {currentCycle.progress >= 50 && currentCycle.progress < 75 && '← Current'}
+            </div>
             <span className="text-yellow-400">50-75%</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-gray-300">📉 Bear Market</span>
+          <div className={`flex items-center justify-between p-2 rounded ${
+            currentCycle.progress >= 75 ? 'bg-red-500/10 border border-red-500/30' : ''
+          }`}>
+            <div className={currentCycle.progress >= 75 ? 'text-red-400 font-bold' : 'text-gray-300'}>
+              📉 Bear Market {currentCycle.progress >= 75 && '← Current'}
+            </div>
             <span className="text-red-400">75-100%</span>
           </div>
         </div>

@@ -165,8 +165,8 @@ export async function GET(request: Request) {
 
         // Filter and sort by gem score
         const gems = (results.coinbase || [])
-          .filter((gem) => gem.gemScore >= minScore)
-          .sort((a, b) => b.gemScore - a.gemScore)
+          .filter((gem: CoinbaseProduct) => gem.gemScore >= minScore)
+          .sort((a: CoinbaseProduct, b: CoinbaseProduct) => b.gemScore - a.gemScore)
           .slice(0, limit)
 
         return {

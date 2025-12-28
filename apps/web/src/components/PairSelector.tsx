@@ -28,11 +28,11 @@ export default function PairSelector() {
       const result = await response.json()
       // Transform Coinbase products to pair format
       return (result.coinbase || []).map((product: any) => ({
-        id: product.product_id || product.id,
-        base_currency: product.base_currency || product.symbol,
-        quote_currency: product.quote_currency || 'USD',
-        display_name: product.display_name || product.name,
-        trading_disabled: product.trading_disabled || false,
+        id: product.product_id,
+        base_currency: product.product?.base_currency_id || 'UNKNOWN',
+        quote_currency: product.product?.quote_currency_id || 'USD',
+        display_name: product.product?.display_name || product.product_id,
+        trading_disabled: false,
       }))
     },
     staleTime: 10000, // 10 seconds (matches price endpoint TTL)
@@ -42,7 +42,7 @@ export default function PairSelector() {
   const usdPairs = useMemo(() => {
     if (!allPairs) return []
     return allPairs
-      .filter((p) => p.quote_currency === 'USD' && !p.trading_disabled)
+      .filter((p) => p.id?.endsWith('-USD') && !p.trading_disabled)
       .sort((a, b) => a.base_currency.localeCompare(b.base_currency))
   }, [allPairs])
 
@@ -96,11 +96,8 @@ export default function PairSelector() {
       <h3 className="text-lg font-bold text-white mb-4">Trading Pair</h3>
 
       {/* Selected Pair Display */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between bg-gray-800/50 hover:bg-gray-800 rounded-lg p-3 transition mb-4"
-      >
-        <div className="flex items-center space-x-2">
+      <div className="w-full flex items-center justify-between bg-gray-800/50 hover:bg-gray-800 rounded-lg p-3 transition mb-4">
+        <div className="flex items-center space-x-2 flex-1 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
           <span className="text-lg font-bold text-white">{selectedPair}</span>
           <span
             onClick={(e) => handleToggleFavorite(e, selectedPair)}
@@ -109,8 +106,8 @@ export default function PairSelector() {
             {favoritePairs.includes(selectedPair) ? '⭐' : '☆'}
           </span>
         </div>
-        <div className="text-gray-400">{isOpen ? '▲' : '▼'}</div>
-      </button>
+        <div className="text-gray-400 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>{isOpen ? '▲' : '▼'}</div>
+      </div>
 
       {/* Dropdown Panel */}
       {isOpen && (
@@ -169,24 +166,23 @@ export default function PairSelector() {
               <div className="p-4 text-center text-gray-400 text-sm">No pairs found</div>
             ) : (
               filteredPairs.map((pair) => (
-                <button
+                <div
                   key={pair.id}
-                  onClick={() => handleSelectPair(pair.id)}
-                  className={`w-full flex items-center justify-between p-3 hover:bg-gray-700/30 transition ${
+                  className={`w-full flex items-center justify-between p-3 hover:bg-gray-700/30 transition cursor-pointer ${
                     selectedPair === pair.id ? 'bg-blue-500/10' : ''
                   }`}
                 >
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2 flex-1" onClick={() => handleSelectPair(pair.id)}>
                     <span className="font-medium text-white text-sm">{pair.base_currency}</span>
                     <span className="text-gray-500 text-xs">/USD</span>
                   </div>
-                  <button
+                  <span
                     onClick={(e) => handleToggleFavorite(e, pair.id)}
-                    className="text-yellow-500 hover:scale-110 transition"
+                    className="text-yellow-500 hover:scale-110 transition cursor-pointer"
                   >
                     {favoritePairs.includes(pair.id) ? '⭐' : '☆'}
-                  </button>
-                </button>
+                  </span>
+                </div>
               ))
             )}
           </div>

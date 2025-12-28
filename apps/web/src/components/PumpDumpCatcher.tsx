@@ -7,10 +7,15 @@ import { useAllowedCoins, filterAllowedCoins } from '@/hooks/useAllowedCoins'
 
 interface PumpDumpCoin {
   symbol: string
+  baseSymbol: string
   name: string
   priceChange: number
+  priceChange24h: number
   currentPrice: string
   volume: string
+  volume24h: number
+  volumeVsAvg: number
+  isHighVolume: boolean
   timestamp: number
   type: 'PUMP' | 'DUMP'
   detectedAt: number // When we detected this move
@@ -54,14 +59,19 @@ export default function PumpDumpCatcher() {
 
     // Process pumps
     whaleData.pumps?.data?.forEach((pump: any) => {
-      const baseSymbol = pump.symbol.replace('USDT', '')
+      const baseSymbol = pump.baseSymbol || pump.symbol.replace('USDT', '')
       if (allowedSet.has(baseSymbol)) {
         results.push({
-          symbol: baseSymbol,
+          symbol: pump.symbol,
+          baseSymbol: baseSymbol,
           name: baseSymbol,
           priceChange: pump.priceChange5m,
-          currentPrice: '0', // Not needed for display
+          priceChange24h: pump.priceChange24h,
+          currentPrice: pump.currentPrice?.toString() || '0',
           volume: pump.volume24h?.toString() || '0',
+          volume24h: pump.volume24h || 0,
+          volumeVsAvg: pump.volumeVsAvg || 0,
+          isHighVolume: pump.isHighVolume || false,
           timestamp: now,
           detectedAt: now,
           type: 'PUMP',
@@ -71,14 +81,19 @@ export default function PumpDumpCatcher() {
 
     // Process dumps
     whaleData.dumps?.data?.forEach((dump: any) => {
-      const baseSymbol = dump.symbol.replace('USDT', '')
+      const baseSymbol = dump.baseSymbol || dump.symbol.replace('USDT', '')
       if (allowedSet.has(baseSymbol)) {
         results.push({
-          symbol: baseSymbol,
+          symbol: dump.symbol,
+          baseSymbol: baseSymbol,
           name: baseSymbol,
           priceChange: dump.priceChange5m,
-          currentPrice: '0', // Not needed for display
+          priceChange24h: dump.priceChange24h,
+          currentPrice: dump.currentPrice?.toString() || '0',
           volume: dump.volume24h?.toString() || '0',
+          volume24h: dump.volume24h || 0,
+          volumeVsAvg: dump.volumeVsAvg || 0,
+          isHighVolume: dump.isHighVolume || false,
           timestamp: now,
           detectedAt: now,
           type: 'DUMP',
@@ -86,10 +101,8 @@ export default function PumpDumpCatcher() {
       }
     })
 
-    // Sort by absolute price change (biggest moves first)
-    const sorted = results.sort((a, b) => Math.abs(b.priceChange) - Math.abs(a.priceChange))
-
-    return sorted
+    // Already sorted by API (high volume first, then price change)
+    return results
   }, [whaleData, allowedCoinsData])
 
   // Update last update time when data changes
@@ -101,6 +114,14 @@ export default function PumpDumpCatcher() {
 
   const pumps = useMemo(() => pumpDumps?.filter((coin) => coin.type === 'PUMP') || [], [pumpDumps])
   const dumps = useMemo(() => pumpDumps?.filter((coin) => coin.type === 'DUMP') || [], [pumpDumps])
+
+  // Format volume for display (e.g., $1.2M, $450K)
+  const formatVolume = (volume: number) => {
+    if (volume >= 1_000_000_000) return `$${(volume / 1_000_000_000).toFixed(2)}B`
+    if (volume >= 1_000_000) return `$${(volume / 1_000_000).toFixed(1)}M`
+    if (volume >= 1_000) return `$${(volume / 1_000).toFixed(0)}K`
+    return `$${volume.toFixed(0)}`
+  }
 
   // Get relative time (e.g., "2 min ago", "just now")
   const getRelativeTime = (timestamp: number) => {
@@ -152,7 +173,7 @@ export default function PumpDumpCatcher() {
           </button>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <div className="text-gray-400">24h • 3%+ moves</div>
+          <div className="text-gray-400">24h • 2%+ moves • Top 200 coins</div>
           <div className="text-gray-500">
             Updated: {getRelativeTime(lastUpdate.getTime())}
           </div>
@@ -175,22 +196,34 @@ export default function PumpDumpCatcher() {
               No pumps detected yet
             </div>
           ) : (
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {pumps.slice(0, 5).map((coin, index) => (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {pumps.slice(0, 8).map((coin, index) => (
                 <div
                   key={`${coin.symbol}-${coin.detectedAt}-${index}`}
-                  className="bg-green-500/10 border border-green-500/30 rounded p-2 hover:bg-green-500/20 transition"
+                  className={`bg-green-500/10 border rounded p-2 hover:bg-green-500/20 transition ${
+                    coin.isHighVolume ? 'border-green-400/50 ring-1 ring-green-400/30' : 'border-green-500/30'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-white text-sm">{coin.symbol}</div>
-                      <div className="text-xs text-green-400 font-medium">{getRelativeTime(coin.detectedAt)}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-1">
+                        <div className="font-bold text-white text-sm">{coin.baseSymbol}</div>
+                        {coin.isHighVolume && (
+                          <span className="text-xs" title="High Volume Spike (3x+ average)">🔥</span>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-400 mt-0.5">
+                        Vol: {formatVolume(coin.volume24h)}
+                        {coin.volumeVsAvg > 1 && (
+                          <span className="text-green-400 ml-1">({coin.volumeVsAvg.toFixed(1)}x)</span>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="text-green-400 font-bold text-sm">
-                        +{coin.priceChange.toFixed(2)}%
+                        +{coin.priceChange24h.toFixed(2)}%
                       </div>
-                      <div className="text-xs text-gray-400">${parseFloat(coin.currentPrice).toFixed(6)}</div>
+                      <div className="text-xs text-gray-500">{getRelativeTime(coin.detectedAt)}</div>
                     </div>
                   </div>
                 </div>
@@ -214,22 +247,34 @@ export default function PumpDumpCatcher() {
               No dumps detected yet
             </div>
           ) : (
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {dumps.slice(0, 5).map((coin, index) => (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {dumps.slice(0, 8).map((coin, index) => (
                 <div
                   key={`${coin.symbol}-${coin.detectedAt}-${index}`}
-                  className="bg-red-500/10 border border-red-500/30 rounded p-2 hover:bg-red-500/20 transition"
+                  className={`bg-red-500/10 border rounded p-2 hover:bg-red-500/20 transition ${
+                    coin.isHighVolume ? 'border-red-400/50 ring-1 ring-red-400/30' : 'border-red-500/30'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-white text-sm">{coin.symbol}</div>
-                      <div className="text-xs text-red-400 font-medium">{getRelativeTime(coin.detectedAt)}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-1">
+                        <div className="font-bold text-white text-sm">{coin.baseSymbol}</div>
+                        {coin.isHighVolume && (
+                          <span className="text-xs" title="High Volume Spike (3x+ average)">🔥</span>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-400 mt-0.5">
+                        Vol: {formatVolume(coin.volume24h)}
+                        {coin.volumeVsAvg > 1 && (
+                          <span className="text-red-400 ml-1">({coin.volumeVsAvg.toFixed(1)}x)</span>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="text-red-400 font-bold text-sm">
-                        {coin.priceChange.toFixed(2)}%
+                        {coin.priceChange24h.toFixed(2)}%
                       </div>
-                      <div className="text-xs text-gray-400">${parseFloat(coin.currentPrice).toFixed(6)}</div>
+                      <div className="text-xs text-gray-500">{getRelativeTime(coin.detectedAt)}</div>
                     </div>
                   </div>
                 </div>
@@ -241,7 +286,7 @@ export default function PumpDumpCatcher() {
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-700/50">
           <div className="text-xs text-gray-500 text-center">
-            Monitoring top 100 coins • Auto-refresh every 5 min
+            Top 200 coins • 2% threshold • Volume spike detection • Auto-refresh every 5 min
           </div>
         </div>
       </div>

@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const searchParams = request.nextUrl.searchParams
     const queryString = searchParams.toString()
 
-    const url = `https://api.coincap.io/v2/assets/${params.id}/history${queryString ? `?${queryString}` : ''}`
+    const url = `https://api.coincap.io/v2/assets/${id}/history${queryString ? `?${queryString}` : ''}`
     console.log('[CoinCap History] Fetching:', url)
 
     const response = await fetch(url, {

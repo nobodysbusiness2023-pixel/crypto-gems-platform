@@ -49,7 +49,7 @@ export async function GET() {
     )
 
     // Fetch 24hr stats for each pair
-    const productsWithStats: ProductWithStats[] = await Promise.all(
+    const productsWithStats: (ProductWithStats | null)[] = await Promise.all(
       usdPairs.map(async (product) => {
         try {
           const statsResponse = await fetch(`${COINBASE_API_BASE}/products/${product.id}/stats`)

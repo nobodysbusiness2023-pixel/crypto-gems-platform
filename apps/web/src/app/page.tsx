@@ -9,7 +9,6 @@ import FearGreedIndex from '@/components/FearGreedIndex'
 import MarketHeatmap from '@/components/MarketHeatmap'
 import ProfitCalculator from '@/components/ProfitCalculator'
 import WhaleAlert from '@/components/WhaleAlert'
-import Watchlist from '@/components/Watchlist'
 import BullBearIndicator from '@/components/BullBearIndicator'
 import HotCoinIndicator from '@/components/HotCoinIndicator'
 import AltCoinMeter from '@/components/AltCoinMeter'
@@ -57,14 +56,14 @@ export default function Home() {
           </Link>
 
           <Link
-            href="/movers"
+            href="/cycles"
             className="glass rounded-lg p-6 hover:bg-white/10 transition group cursor-pointer border border-gray-800 hover:border-green-500"
           >
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-bold text-white">Market Movers</h3>
-              <span className="text-2xl group-hover:scale-110 transition">🚀</span>
+              <h3 className="text-lg font-bold text-white">Market Cycles</h3>
+              <span className="text-2xl group-hover:scale-110 transition">🔄</span>
             </div>
-            <p className="text-sm text-gray-400">Top gainers & losers</p>
+            <p className="text-sm text-gray-400">Track market cycles</p>
           </Link>
 
           <Link
@@ -128,10 +127,6 @@ export default function Home() {
 
           {/* Center Column - Market Data (6 cols - WIDER) */}
           <div className="lg:col-span-6 space-y-6">
-            <Suspense fallback={<div className="h-96 glass rounded-lg animate-pulse" />}>
-              <Watchlist />
-            </Suspense>
-
             <Suspense fallback={<div className="h-96 glass rounded-lg animate-pulse" />}>
               <MarketHeatmap />
             </Suspense>
