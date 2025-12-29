@@ -9,6 +9,9 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata: Metadata = {
   title: 'TCCMI - Trading Command Center Market Intelligence',
   description: 'Advanced cryptocurrency market intelligence and real-time trading analytics',
+  icons: {
+    icon: '/favicon.svg',
+  },
 }
 
 export default function RootLayout({

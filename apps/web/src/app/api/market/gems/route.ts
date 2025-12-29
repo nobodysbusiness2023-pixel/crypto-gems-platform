@@ -39,7 +39,9 @@ export async function GET(request: Request) {
         const results = await fetchParallel({
           // Coinbase products
           coinbase: async () => {
-            const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products')
+            const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products', {
+              signal: AbortSignal.timeout(5000) // 5 second timeout
+            })
             if (!res.ok) throw new Error('Coinbase API failed')
             const data = await res.json()
             const products = data.products || []

@@ -12,7 +12,6 @@ import WhaleAlert from '@/components/WhaleAlert'
 import BullBearIndicator from '@/components/BullBearIndicator'
 import HotCoinIndicator from '@/components/HotCoinIndicator'
 import AltCoinMeter from '@/components/AltCoinMeter'
-import PumpDumpCatcher from '@/components/PumpDumpCatcher'
 import TawkToWidget from './tawk'
 import GoLiveButton from '@/components/GoLiveButton'
 import Footer from '@/components/Footer'
@@ -71,10 +70,10 @@ export default function Home() {
             className="glass rounded-lg p-6 hover:bg-white/10 transition group cursor-pointer border border-gray-800 hover:border-purple-500"
           >
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-bold text-white">Profit Calculator</h3>
+              <h3 className="text-lg font-bold text-white">Pattern Predictor</h3>
               <span className="text-2xl group-hover:scale-110 transition">💰</span>
             </div>
-            <p className="text-sm text-gray-400">Calculate potential gains</p>
+            <p className="text-sm text-gray-400">AI-powered pattern analysis</p>
           </Link>
 
           <Link
@@ -82,10 +81,10 @@ export default function Home() {
             className="glass rounded-lg p-6 hover:bg-white/10 transition group cursor-pointer border border-gray-800 hover:border-yellow-500"
           >
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-bold text-white">Scanner</h3>
+              <h3 className="text-lg font-bold text-white">ATH/ATL Scanner</h3>
               <span className="text-2xl group-hover:scale-110 transition">🔍</span>
             </div>
-            <p className="text-sm text-gray-400">Scan for opportunities</p>
+            <p className="text-sm text-gray-400">All-time high/low scanner</p>
           </Link>
         </div>
 
@@ -93,11 +92,6 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column - Market Indicators & Tools (3 cols) */}
           <div className="lg:col-span-3 space-y-6">
-            {/* Pump & Dump Catcher */}
-            <Suspense fallback={<div className="glass rounded-lg p-6 h-96 animate-pulse" />}>
-              <PumpDumpCatcher />
-            </Suspense>
-
             <div className="glass rounded-lg border border-gray-800 overflow-hidden">
               <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-gray-800 px-4 py-3">
                 <h2 className="text-sm font-bold text-white uppercase tracking-wide">Market Pulse</h2>
@@ -150,7 +144,7 @@ export default function Home() {
               <ProfitCalculator />
             </Suspense>
 
-            {/* Pattern Calculator CTA */}
+            {/* Pattern Predictor CTA */}
             <div className="glass rounded-lg p-6 border-2 border-blue-500/30 bg-gradient-to-br from-blue-900/20 to-purple-900/20">
               <div className="text-center">
                 <div className="inline-block p-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-3">
@@ -167,7 +161,7 @@ export default function Home() {
                     href="/calculator"
                     className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold rounded-lg hover:from-blue-600 hover:to-purple-700 transition shadow-lg shadow-blue-500/50 text-sm"
                   >
-                    Try Pattern Calculator
+                    Try Pattern Predictor
                   </Link>
                   <Link
                     href="/charts"

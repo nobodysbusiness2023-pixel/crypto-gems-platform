@@ -28,14 +28,11 @@ export default function Header() {
               <Link href="/cycles" className="text-gray-300 hover:text-white transition">
                 Market Cycles
               </Link>
-              <Link href="/stablecoins" className="text-gray-300 hover:text-white transition">
-                Stablecoin Pulse
-              </Link>
               <Link href="/scanner" className="text-gray-300 hover:text-white transition">
-                Scanner
+                ATH/ATL Scanner
               </Link>
               <Link href="/calculator" className="text-gray-300 hover:text-white transition">
-                Calculator
+                Pattern Predictor
               </Link>
             </nav>
           </div>

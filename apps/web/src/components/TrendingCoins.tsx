@@ -76,7 +76,7 @@ function TrendingCoins() {
         <h2 className="text-2xl font-bold bg-gradient-to-r from-orange-400 to-red-500 bg-clip-text text-transparent">
           🔥 Trending Now
         </h2>
-        <span className="text-xs text-gray-400">Top volume USD/USDC pairs</span>
+        <span className="text-xs text-gray-400">Top 24h Gainers</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -125,7 +125,7 @@ function TrendingCoins() {
       </div>
 
       <div className="mt-4 p-2 bg-gray-800/30 rounded text-xs text-gray-400 text-center">
-        Click any coin to load in chart • Sorted by 24h volume
+        Click any coin to load in chart • Sorted by 24h % gain
       </div>
     </div>
   )

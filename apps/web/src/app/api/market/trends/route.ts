@@ -24,28 +24,45 @@ export async function GET(request: Request) {
             if (type && type !== 'breadth') return null
 
             const res = await fetch(
-              `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${limit}&page=1&sparkline=false&price_change_percentage=24h%2C7d`
+              `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${limit}&page=1&sparkline=false&price_change_percentage=24h%2C7d`,
+              { signal: AbortSignal.timeout(5000) }
             )
             if (!res.ok) throw new Error('CoinGecko markets API failed')
             return await res.json()
           },
 
-          // CoinGecko top coins by volume (for trending)
+          // CoinGecko top GAINERS by price change (for trending)
           volume: async () => {
             if (type && type !== 'trending') return null
 
+            // Fetch more coins to filter for gainers
             const res = await fetch(
-              `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=volume_desc&per_page=${limit}&page=1&sparkline=false&price_change_percentage=24h`
+              `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=volume_desc&per_page=200&page=1&sparkline=false&price_change_percentage=24h`,
+              { signal: AbortSignal.timeout(5000) }
             )
             if (!res.ok) throw new Error('CoinGecko volume API failed')
-            return await res.json()
+            const allCoins = await res.json()
+
+            // Filter for only POSITIVE price changes (gainers) and exclude stablecoins
+            const gainers = allCoins
+              .filter((coin: any) => {
+                const priceChange = coin.price_change_percentage_24h || 0
+                const isStablecoin = ['usdt', 'usdc', 'dai', 'busd', 'tusd', 'usd', 'fdusd', 'bsc-usd', 'usd1'].includes(coin.symbol?.toLowerCase())
+                return priceChange > 0 && !isStablecoin && coin.total_volume > 100000 // Must be gaining and have decent volume
+              })
+              .sort((a: any, b: any) => b.price_change_percentage_24h - a.price_change_percentage_24h) // Sort by % gain
+              .slice(0, limit)
+
+            return gainers
           },
 
           // Coinbase products for movers
           coinbase: async () => {
             if (type && type !== 'movers') return null
 
-            const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products')
+            const res = await fetch('https://api.coinbase.com/api/v3/brokerage/market/products', {
+              signal: AbortSignal.timeout(5000)
+            })
             if (!res.ok) throw new Error('Coinbase API failed')
             const products = await res.json()
 
@@ -58,7 +75,8 @@ export async function GET(request: Request) {
             const statsPromises = usdPairs.slice(0, limit).map(async (p: any) => {
               try {
                 const statsRes = await fetch(
-                  `https://api.coinbase.com/api/v3/brokerage/market/products/${p.product_id}/stats`
+                  `https://api.coinbase.com/api/v3/brokerage/market/products/${p.product_id}/stats`,
+                  { signal: AbortSignal.timeout(3000) }
                 )
                 if (!statsRes.ok) return null
                 const stats = await statsRes.json()

@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
         headers: {
           'Accept': 'application/json',
         },
+        signal: AbortSignal.timeout(5000), // 5 second timeout
       }
     )
 

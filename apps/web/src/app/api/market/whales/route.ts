@@ -53,10 +53,41 @@ export async function GET(request: Request) {
           console.warn('[Whales] CoinCap failed, trying fallback:', coincapError)
         }
 
-        // FALLBACK: Use Coinbase if CoinCap fails (though less data available)
+        // FALLBACK: Use CoinGecko if CoinCap fails
+        if (products.length === 0) {
+          try {
+            console.log('[Whales] Using CoinGecko fallback')
+            const coingeckoRes = await fetch(
+              'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1&sparkline=false&price_change_percentage=24h',
+              {
+                headers: { 'Accept': 'application/json' },
+                signal: AbortSignal.timeout(5000)
+              }
+            )
+
+            if (coingeckoRes.ok) {
+              const coingeckoData = await coingeckoRes.json()
+              products = coingeckoData
+                .map((coin: any) => ({
+                  symbol: `${coin.symbol.toUpperCase()}-USD`,
+                  baseSymbol: coin.symbol.toUpperCase(),
+                  priceChange24h: coin.price_change_percentage_24h || 0,
+                  volume24h: coin.total_volume || 0,
+                  currentPrice: coin.current_price || 0,
+                  trades: 0,
+                }))
+                .filter((p: any) => p.volume24h > 100000) // $100K+ volume minimum
+
+              dataSource = 'coingecko'
+              console.log(`[Whales] CoinGecko fallback success: ${products.length} coins`)
+            }
+          } catch (coingeckoError) {
+            console.error('[Whales] CoinGecko fallback failed:', coingeckoError)
+          }
+        }
+
         if (products.length === 0) {
           console.warn('[Whales] All sources failed, using empty data')
-          // Could add Coinbase fallback here in future if needed
         }
 
         // Calculate average volume for spike detection
