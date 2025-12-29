@@ -31,9 +31,23 @@ export async function GET(request: Request) {
             return await res.json()
           },
 
-          // CoinGecko top GAINERS by price change (for trending)
+          // CoinGecko top GAINERS by price change (for trending) - FILTERED for Coinbase/Kraken only
           volume: async () => {
             if (type && type !== 'trending') return null
+
+            // Fetch allowed coins from Coinbase/Kraken
+            let allowedSymbols = new Set<string>()
+            try {
+              const allowedRes = await fetch('http://localhost:3002/api/allowed-coins', {
+                signal: AbortSignal.timeout(5000)
+              })
+              if (allowedRes.ok) {
+                const allowedData = await allowedRes.json()
+                allowedSymbols = new Set(allowedData.symbols?.map((s: string) => s.toUpperCase()) || [])
+              }
+            } catch (error) {
+              console.warn('[Trends] Failed to fetch allowed coins, showing all:', error)
+            }
 
             // Fetch more coins to filter for gainers
             const res = await fetch(
@@ -43,16 +57,18 @@ export async function GET(request: Request) {
             if (!res.ok) throw new Error('CoinGecko volume API failed')
             const allCoins = await res.json()
 
-            // Filter for only POSITIVE price changes (gainers) and exclude stablecoins
+            // Filter for only POSITIVE price changes (gainers), exclude stablecoins, AND must be on Coinbase/Kraken
             const gainers = allCoins
               .filter((coin: any) => {
                 const priceChange = coin.price_change_percentage_24h || 0
                 const isStablecoin = ['usdt', 'usdc', 'dai', 'busd', 'tusd', 'usd', 'fdusd', 'bsc-usd', 'usd1'].includes(coin.symbol?.toLowerCase())
-                return priceChange > 0 && !isStablecoin && coin.total_volume > 100000 // Must be gaining and have decent volume
+                const isOnExchange = allowedSymbols.size === 0 || allowedSymbols.has(coin.symbol?.toUpperCase())
+                return priceChange > 0 && !isStablecoin && coin.total_volume > 100000 && isOnExchange
               })
               .sort((a: any, b: any) => b.price_change_percentage_24h - a.price_change_percentage_24h) // Sort by % gain
               .slice(0, limit)
 
+            console.log(`[Trends] Filtered ${allCoins.length} coins to ${gainers.length} Coinbase/Kraken gainers`)
             return gainers
           },
 

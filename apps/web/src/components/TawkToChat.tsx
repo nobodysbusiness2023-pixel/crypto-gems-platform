@@ -13,7 +13,7 @@ export default function TawkToChat() {
       // Create and inject the script
       const script = document.createElement('script')
       script.async = true
-      script.src = 'https://embed.tawk.to/691dfcc386eace1959494838/1jaei6n1b'
+      script.src = 'https://embed.tawk.to/695308edea5beb197ef2b122/1jdm5lnpa'
       script.charset = 'UTF-8'
       script.setAttribute('crossorigin', '*')
 
