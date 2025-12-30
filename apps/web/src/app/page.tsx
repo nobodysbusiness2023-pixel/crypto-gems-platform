@@ -88,6 +88,26 @@ export default function Home() {
           </Link>
         </div>
 
+        {/* War Academy CTA */}
+        <Link href="/become-pro">
+          <div className="glass rounded-2xl p-8 border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-900/20 to-orange-900/20 hover:border-yellow-500/50 transition cursor-pointer mb-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="text-6xl">🎖️</div>
+                <div>
+                  <h2 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 via-orange-400 to-red-400 bg-clip-text text-transparent mb-2">
+                    TCC War Academy
+                  </h2>
+                  <p className="text-gray-400">
+                    Master indicators, complete missions, collect War Badges! ⭐
+                  </p>
+                </div>
+              </div>
+              <div className="text-3xl">→</div>
+            </div>
+          </div>
+        </Link>
+
         {/* Main Dashboard Grid - 3 Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column - Market Indicators & Tools (3 cols) */}

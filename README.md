@@ -28,22 +28,51 @@ AI-Powered Crypto Trading Analytics Platform - Discover gems, track trends, and 
    - Risk assessment (LOW/MEDIUM/HIGH)
    - Transparent scoring breakdown with reasons
 
-4. **📰 Live News Feed**
+4. **🎖️ TCC War Academy** (NEW!)
+   - **Interactive learning platform** for trading indicators
+   - **16 Total Lessons**: 4 FREE + 12 ELITE PREMIUM
+   - **FREE Base Indicators**:
+     - RSI (Relative Strength Index)
+     - MACD (Moving Average Convergence Divergence)
+     - MA (Moving Average)
+     - Triple MA (Three Moving Averages)
+   - **ELITE MASTER PACKAGE ($29.99)**:
+     - Bollinger Bands
+     - Stochastic Oscillator
+     - Fibonacci Retracements
+     - Volume Analysis
+     - ATR (Average True Range)
+     - OBV (On Balance Volume)
+     - Ichimoku Cloud
+     - VWAP (Volume Weighted Average Price)
+     - Basic Candlesticks (Chart Reading)
+     - Support & Resistance (Chart Reading)
+     - Chart Patterns (Chart Reading)
+     - **⚔️ Trading Techniques (Long/Short) - GOD TIER 👑**
+   - **Kid-friendly lessons** - Easy to understand with fun analogies
+   - **10-question exams** per lesson with confetti animations
+   - **War Badge system** - Earn ranks: Recruit → Lieutenant ⭐ → Captain ⭐⭐ → General ⭐⭐⭐⭐ → **GOD TIER 👑✨💎**
+   - **Progress tracking** with localStorage
+   - **12 Exclusive Master Badges** (including 1 GOD TIER badge!)
+   - **Stripe payment integration** (placeholder ready)
+
+5. **📰 Live News Feed**
    - Real-time crypto news from CryptoCompare
    - Sentiment indicators
    - Category tags and source attribution
    - Updates every 2 minutes
 
-5. **💬 Tawk.to AI Chatbot**
+6. **💬 Tawk.to AI Chatbot**
    - Integrated live chat support
    - AI-powered trader assistance
    - Ready for customer support
 
-6. **🎨 Beautiful UI**
+7. **🎨 Beautiful UI**
    - Dark theme with glassmorphism effects
    - Responsive design (mobile, tablet, desktop)
    - Gradient text and modern aesthetics
    - Smooth animations and loading states
+   - Premium sales page with irresistible offer design
 
 ## 🛠️ Tech Stack
 

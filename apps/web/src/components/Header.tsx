@@ -34,6 +34,9 @@ export default function Header() {
               <Link href="/calculator" className="text-gray-300 hover:text-white transition">
                 Pattern Predictor
               </Link>
+              <Link href="/become-pro" className="text-yellow-400 hover:text-yellow-300 transition font-semibold">
+                🎖️ War Academy
+              </Link>
             </nav>
           </div>
         </div>
