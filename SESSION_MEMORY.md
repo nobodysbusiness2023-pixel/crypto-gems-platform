@@ -141,6 +141,58 @@ C:\Users\Selena\Desktop\crypto-gems-platform\apps\web\src\
 
 ---
 
-**Last Updated:** 2025-12-30
-**Status:** Finalizing Elite Package
-**Next:** Review and correct bonus exam folder per user request
+**Last Updated:** 2025-12-30 10:41 AM
+**Status:** ⚠️ DEPLOYMENT INCOMPLETE - MANUAL FINISH REQUIRED
+**What's Done:**
+- ✅ War Academy code completed locally (16 lessons + Elite Package + Bonus Exam)
+- ✅ Production build tested locally (no errors)
+- ✅ Code committed and pushed to GitHub (commit: 42101a2)
+- ✅ VPS backup created (apps/web.backup-20251230)
+- ✅ GitHub repo made public: https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform
+
+**What's NOT Done:**
+- ❌ Files not deployed to VPS yet
+- ❌ PM2 not restarted
+- ❌ War Academy not live on crypto.selenax.win
+
+**MANUAL DEPLOYMENT COMMANDS (Run these in VPS terminal):**
+```bash
+# 1. Go to app directory
+cd /var/www/crypto-selenax
+
+# 2. Download code from GitHub (repo is PUBLIC now)
+wget -O latest.zip https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform/archive/refs/heads/main.zip
+
+# 3. Extract War Academy files
+unzip -o latest.zip
+
+# 4. Copy War Academy to correct locations
+cp -r crypto-gems-platform-main/apps/web/src/app/become-pro apps/web/src/app/
+cp -r crypto-gems-platform-main/apps/web/src/components/become-pro apps/web/src/components/
+cp -r crypto-gems-platform-main/apps/web/src/lib/become-pro apps/web/src/lib/
+
+# 5. Update modified files
+cp crypto-gems-platform-main/README.md .
+cp crypto-gems-platform-main/apps/web/src/app/page.tsx apps/web/src/app/
+cp crypto-gems-platform-main/apps/web/src/components/Header.tsx apps/web/src/components/
+
+# 6. Clean up
+rm -rf crypto-gems-platform-main latest.zip
+
+# 7. Rebuild
+cd apps/web && pnpm install && pnpm build
+
+# 8. Restart PM2
+cd /var/www/crypto-selenax && pm2 restart crypto-selenax
+
+# 9. Verify
+pm2 logs crypto-selenax --lines 20
+```
+
+**VPS Access:**
+- Browser SSH: https://hpanel.hostinger.com/vps/1215257/overview (click Browser SSH)
+- Or: ssh root@72.62.87.172
+
+**Verify After Deploy:**
+- https://crypto.selenax.win/become-pro (should show War Academy)
+- PM2 status: `pm2 status` (should show "online")
