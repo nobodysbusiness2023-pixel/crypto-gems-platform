@@ -141,58 +141,105 @@ C:\Users\Selena\Desktop\crypto-gems-platform\apps\web\src\
 
 ---
 
-**Last Updated:** 2025-12-30 10:41 AM
-**Status:** ⚠️ DEPLOYMENT INCOMPLETE - MANUAL FINISH REQUIRED
-**What's Done:**
-- ✅ War Academy code completed locally (16 lessons + Elite Package + Bonus Exam)
-- ✅ Production build tested locally (no errors)
-- ✅ Code committed and pushed to GitHub (commit: 42101a2)
-- ✅ VPS backup created (apps/web.backup-20251230)
-- ✅ GitHub repo made public: https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform
+**Last Updated:** 2025-12-30 5:30 PM
+**Status:** ✅ **DEPLOYED SUCCESSFULLY - WAR ACADEMY IS LIVE!**
 
-**What's NOT Done:**
-- ❌ Files not deployed to VPS yet
-- ❌ PM2 not restarted
-- ❌ War Academy not live on crypto.selenax.win
+**What's LIVE:**
+- ✅ War Academy deployed at: https://crypto.selenax.win/become-pro
+- ✅ All 16 lessons (4 FREE + 12 ELITE) working
+- ✅ Bonus exam functional
+- ✅ Individual indicator exams working
+- ✅ War Academy link in main navigation
+- ✅ Elite Master Package sales page ($29.99)
+- ✅ Progress tracking & localStorage working
+- ✅ PM2 online and serving
 
-**MANUAL DEPLOYMENT COMMANDS (Run these in VPS terminal):**
+---
+
+## 🚀 **DEPLOYMENT PROCESS - USE THIS FOR FUTURE UPDATES**
+
+### Prerequisites:
+1. GitHub repo MUST be **PUBLIC** (not private)
+2. Code committed and pushed to main branch
+3. VPS access via Browser SSH
+
+### Step-by-Step Deployment (5 minutes):
+
+**1. Access VPS:**
+- Go to: https://hpanel.hostinger.com/vps/1215257/overview
+- Click **"Browser SSH"** button
+- Wait for terminal connection
+
+**2. Pull Latest Code:**
 ```bash
-# 1. Go to app directory
 cd /var/www/crypto-selenax
-
-# 2. Download code from GitHub (repo is PUBLIC now)
-wget -O latest.zip https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform/archive/refs/heads/main.zip
-
-# 3. Extract War Academy files
-unzip -o latest.zip
-
-# 4. Copy War Academy to correct locations
-cp -r crypto-gems-platform-main/apps/web/src/app/become-pro apps/web/src/app/
-cp -r crypto-gems-platform-main/apps/web/src/components/become-pro apps/web/src/components/
-cp -r crypto-gems-platform-main/apps/web/src/lib/become-pro apps/web/src/lib/
-
-# 5. Update modified files
-cp crypto-gems-platform-main/README.md .
-cp crypto-gems-platform-main/apps/web/src/app/page.tsx apps/web/src/app/
-cp crypto-gems-platform-main/apps/web/src/components/Header.tsx apps/web/src/components/
-
-# 6. Clean up
-rm -rf crypto-gems-platform-main latest.zip
-
-# 7. Rebuild
-cd apps/web && pnpm install && pnpm build
-
-# 8. Restart PM2
-cd /var/www/crypto-selenax && pm2 restart crypto-selenax
-
-# 9. Verify
-pm2 logs crypto-selenax --lines 20
+git pull origin main
 ```
 
-**VPS Access:**
-- Browser SSH: https://hpanel.hostinger.com/vps/1215257/overview (click Browser SSH)
-- Or: ssh root@72.62.87.172
+**3. Handle Conflicts (if any):**
+If git says files would be overwritten:
+```bash
+rm -rf apps/web/src/app/become-pro  # Or whatever file/folder is conflicting
+git pull origin main
+```
 
-**Verify After Deploy:**
-- https://crypto.selenax.win/become-pro (should show War Academy)
-- PM2 status: `pm2 status` (should show "online")
+**4. Build & Restart:**
+```bash
+cd apps/web && pnpm build && cd .. && pm2 restart crypto-selenax
+```
+
+**5. Verify:**
+- Check: https://crypto.selenax.win/become-pro
+- Check: `pm2 status` (should show "online")
+- Check: `pm2 logs crypto-selenax --lines 20` (if issues)
+
+---
+
+## ⚠️ **TROUBLESHOOTING**
+
+### Problem: Git asks for username/password
+**Solution:** Repository is private. Make it public:
+1. Go to: https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform/settings
+2. Scroll to "Danger Zone"
+3. Click "Change visibility" → Make Public
+
+### Problem: Build fails
+**Solution:**
+```bash
+cd /var/www/crypto-selenax/apps/web
+rm -rf .next node_modules
+pnpm install
+pnpm build
+```
+
+### Problem: PM2 not restarting
+**Solution:**
+```bash
+pm2 logs crypto-selenax --lines 50  # Check for errors
+pm2 restart crypto-selenax --update-env
+pm2 status  # Verify it's online
+```
+
+### Problem: Changes not showing on site
+**Solution:** Hard refresh browser (Ctrl + Shift + R) or clear cache
+
+---
+
+## 📝 **QUICK REFERENCE**
+
+**VPS Details:**
+- IP: 72.62.87.172
+- Location: /var/www/crypto-selenax
+- PM2 Process: crypto-selenax (runs on port 3001)
+- Live Site: https://crypto.selenax.win
+- Browser SSH: https://hpanel.hostinger.com/vps/1215257/overview
+
+**GitHub Repo:**
+- URL: https://github.com/nobodysbusiness2023-pixel/crypto-gems-platform
+- Visibility: **MUST BE PUBLIC** for git pull to work without credentials
+- Main Branch: main
+
+**One-Command Deploy (after git pull):**
+```bash
+cd /var/www/crypto-selenax && git pull origin main && cd apps/web && pnpm build && cd .. && pm2 restart crypto-selenax
+```
